@@ -18,6 +18,16 @@ const LanguageController = require('../controllers/LanguageController');
 
 const tenantMiddleware = require('../middleware/tenant');
 
+// Runtime video host selection for the frontend player
+router.get('/video-config', (_req, res) => {
+  const defaultSource = process.env.NODE_ENV === 'production' ? 'remote' : 'local';
+  const videoSource = (process.env.VIDEO_SOURCE || defaultSource).trim().toLowerCase();
+  if (!['local', 'remote'].includes(videoSource)) {
+    return res.status(500).json({ error: 'VIDEO_SOURCE must be "local" or "remote"' });
+  }
+  return res.json({ videoSource });
+});
+
 // Apply tenant middleware to all public routes
 router.use(tenantMiddleware);
 
